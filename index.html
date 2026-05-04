@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Yukawa Potential & Finite Closure: Prime Counter OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <!-- MathJax -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-paper: #fdfdfa;
+      --text-ink: #2b2b2b;
+      --text-sub: #5e5c5c;
+      --text-light: #888;
+      --accent: #1e3f66;
+      --accent-light: #eff3f6;
+      --highlight: #b54938;
+      --success: #5c7a47;
+      --gold: #c7a65d;
+      --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      --hover-shadow: 0 8px 30px rgba(30,63,102,0.12);
+      --radius-std: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "EB Garamond", serif;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      line-height: 1.9;
+      background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+      background-size: 30px 30px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrapper {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 40px 24px 100px;
+    }
+    @media (max-width: 600px) { 
+      .wrapper { padding: 24px 16px 80px; } 
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    /* Product Link Card */
+    .product-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid rgba(199, 166, 93, 0.3);
+      border-radius: var(--radius-std);
+      padding: 12px 20px;
+      margin-bottom: 24px;
+      text-decoration: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      transition: all 0.3s ease;
+      width: auto;
+      max-width: 100%;
+      gap: 12px;
+    }
+    .product-card:active { transform: scale(0.98); }
+    .pc-icon { color: var(--gold); font-size: 24px; }
+    .pc-content { text-align: left; display: flex; flex-direction: column; }
+    .pc-label { font-size: 10px; color: var(--text-sub); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .pc-title { font-size: 15px; font-weight: 700; color: var(--accent); font-family: "Cormorant Garamond", serif; }
+    .pc-arrow { color: var(--text-light); font-size: 18px; }
+    
+    @media (max-width: 600px) {
+      .product-card { width: 100%; padding: 16px; }
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 10px 0 16px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-sub);
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      line-height: 1.8;
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 24px; text-align: left; }
+      .subtitle { font-size: 13px; text-align: left; }
+    }
+
+    /* Theory Flow */
+    .flow-container {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .flow-item {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 50px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+      border: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .flow-arrow { color: var(--gold); align-self: center; font-size: 10px; }
+    @media (max-width: 600px) {
+      .flow-container { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; }
+      .flow-container::-webkit-scrollbar { display: none; }
+    }
+
+    /* Tutorial Card */
+    .tutorial-card {
+      margin: 0 0 40px;
+      background: #fff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-std);
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(30,63,102,0.08);
+    }
+    .tutorial-card .sec-head { border: none; padding: 0; margin: 0; }
+    .tutorial-card .sec-title { color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .tutorial-card .sec-title::before { content: 'touch_app'; font-family: 'Material Icons Round'; font-size: 20px; }
+    .tutorial-card ol { padding-left: 20px; margin: 0; font-size: 14px; color: var(--text-ink); }
+    .tutorial-card li { margin-bottom: 8px; line-height: 1.6; }
+    .tutorial-card li:last-child { margin-bottom: 0; }
+
+    /* Sections */
+    section { margin-bottom: 60px; }
+    .sec-head {
+      margin-bottom: 20px;
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+    }
+    .sec-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-ink);
+      margin-bottom: 6px;
+    }
+    .sec-desc { font-size: 14px; color: var(--text-sub); line-height: 1.8; }
+
+    /* Vis Container */
+    .vis-container {
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--radius-std);
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+    }
+    @media (max-width: 600px) { .vis-container { padding: 16px; margin: 0 -8px; width: calc(100% + 16px); border-radius: 0; border-left: none; border-right: none; } }
+
+    /* Controls */
+    .ctrl-group { margin-bottom: 24px; }
+    .ctrl-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 12px;
+    }
+    
+    /* Slider */
+    input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; height: 30px; }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 28px; width: 28px; border-radius: 50%;
+      background: #fff; border: 2px solid var(--accent); cursor: pointer; margin-top: -12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2); transition: transform 0.1s;
+    }
+    input[type=range]:active::-webkit-slider-thumb { transform: scale(1.1); background: var(--accent-light); }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%; height: 4px; cursor: pointer; background: #e0e0e0; border-radius: 2px;
+    }
+    .val-display { 
+      font-family: monospace; font-size: 14px; color: var(--accent); background: var(--accent-light);
+      padding: 2px 8px; border-radius: 4px;
+    }
+
+    /* Panels Grid */
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    @media (max-width: 600px) { .panels { gap: 8px; } }
+
+    .panel-box {
+      position: relative; border: 1px solid #eee; border-radius: 8px; overflow: hidden; background: #fafafa;
+    }
+    .panel-tag {
+      position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 700;
+      padding: 3px 8px; background: rgba(255,255,255,0.95); border-radius: 4px;
+      color: var(--text-sub); z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.1); backdrop-filter: blur(2px);
+    }
+    canvas { display: block; width: 100%; height: 200px; }
+    @media (max-width: 600px) { canvas { height: 150px; } }
+
+    /* Guide Notch */
+    .guide-notch {
+      margin-top: 16px; background: var(--accent-light); padding: 14px; border-radius: 8px;
+      font-size: 12px; color: var(--text-ink); line-height: 1.6; border-left: 3px solid var(--accent);
+    }
+    .guide-notch strong { color: var(--accent); }
+
+    /* Tabs */
+    .kernel-tabs {
+      display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .kernel-tabs::-webkit-scrollbar { display: none; }
+    .k-tab {
+      flex: 1; min-width: 80px; padding: 12px 8px; text-align: center; font-size: 12px; font-weight: 600;
+      border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; color: var(--text-sub);
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .k-tab.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(30,63,102,0.25); transform: translateY(-1px);
+    }
+    
+    .kernel-message {
+      font-size: 13px; margin: 16px 0; min-height: 3.5em; display: flex; align-items: flex-start;
+      background: #fff; padding: 10px; border-radius: 6px; border: 1px dashed #ddd;
+    }
+    .km-icon { font-size: 20px; margin-right: 8px; margin-top: 2px; }
+    .km-text { flex: 1; color: var(--text-ink); line-height: 1.5; }
+    .km-text.ok { color: var(--success); font-weight: 700; }
+    .km-text.warn { color: #b8860b; }
+    .km-text.ng { color: var(--highlight); }
+
+    /* Lamps */
+    .status-row {
+      display: flex; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #eee;
+    }
+    .lamp {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0.3; transition: opacity 0.4s;
+    }
+    .lamp.active { opacity: 1; }
+    .lamp-circle {
+      width: 12px; height: 12px; border-radius: 50%; background: #ccc; position: relative;
+    }
+    .lamp.ok .lamp-circle { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .lamp.ok .lamp-circle::after {
+      content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--success); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%{opacity:1;transform:scale(1);} 100%{opacity:0;transform:scale(1.8);} }
+    .lamp.ng .lamp-circle { background: var(--highlight); }
+    .lamp-label { font-size: 10px; font-weight: 700; white-space: nowrap; color: var(--text-sub); }
+
+    /* Ledger */
+    .ledger-container { position: relative; min-height: 200px; transition: all 0.5s; overflow: hidden; }
+    .ledger-overlay {
+      position: absolute; inset: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 10; transition: opacity 0.5s; border-radius: 8px;
+    }
+    .ledger-overlay.hidden { opacity: 0; pointer-events: none; }
+    .lock-icon { font-size: 32px; margin-bottom: 12px; color: var(--text-sub); }
+    .lock-text { font-size: 13px; color: var(--text-sub); text-align: center; line-height: 1.6; }
+
+    .ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: monospace; white-space: nowrap; }
+    .ledger-table th {
+      text-align: left; padding: 10px 8px; border-bottom: 2px solid var(--accent);
+      color: var(--accent); font-family: "EB Garamond", serif;
+    }
+    .ledger-table td { padding: 10px 8px; border-bottom: 1px solid #eee; }
+    .col-r { text-align: right; }
+    .row-highlight { background: rgba(92,122,71,0.05); }
+
+    .ledger-guide {
+      background: #fafafa; border: 1px solid #eee; padding: 12px; border-radius: 8px;
+      margin-bottom: 16px; font-size: 12px; color: var(--text-sub);
+    }
+    .lg-row { display: flex; align-items: flex-start; margin-bottom: 4px; line-height: 1.5; }
+
+    /* Footer Buttons */
+    .expert-area {
+      margin-top: 60px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    }
+    .btn-expert {
+      background: #fff; border: 1px solid #ddd; color: var(--text-sub); font-size: 14px;
+      padding: 14px 24px; border-radius: 30px; cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-width: 220px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .btn-expert:active { background: var(--bg-paper); transform: scale(0.98); }
+    @media (max-width: 600px) {
+      .expert-area { flex-direction: column; align-items: stretch; }
+      .btn-expert { width: 100%; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(30, 63, 102, 0.7);
+      backdrop-filter: blur(4px); z-index: 9999; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-backdrop.show { opacity: 1; pointer-events: auto; }
+    
+    .modal-card {
+      width: 100%; max-width: 800px; max-height: 90vh; background: #fff;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.4); border-radius: 12px; display: flex;
+      flex-direction: column; overflow: hidden; animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (max-width: 600px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-card { 
+        max-height: 85vh; border-bottom-left-radius: 0; border-bottom-right-radius: 0; 
+        animation: slideUpMobile 0.3s ease-out;
+      }
+    }
+    @keyframes slideUp { from{transform:translateY(30px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+    @keyframes slideUpMobile { from{transform:translateY(100%);} to{transform:translateY(0);} }
+    
+    .modal-header {
+      padding: 20px 24px; border-bottom: 1px solid #eee; display: flex;
+      justify-content: space-between; align-items: flex-start; background: #fcfcfc; flex-shrink: 0;
+    }
+    .modal-title-group { display: flex; flex-direction: column; }
+    .modal-label { 
+      font-size: 10px; font-weight: 700; color: var(--gold); 
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .modal-title { font-family: "Cormorant Garamond", serif; font-size: 20px; font-weight: 700; color: var(--accent); margin: 0; line-height: 1.3; }
+    
+    .modal-close { 
+      font-size: 24px; padding: 8px; margin: -8px -8px 0 0; color: #aaa; 
+      background: rgba(0,0,0,0.03); border-radius: 50%; cursor: pointer; 
+    }
+    
+    .modal-scroll-area { overflow-y: auto; padding: 32px 40px; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 600px) { 
+      .modal-header { padding: 16px 20px; }
+      .modal-scroll-area { padding: 24px 20px 40px; }
+    }
+    
+    /* Article Typography */
+    .article-section { margin-bottom: 40px; }
+    .article-h {
+      font-size: 18px; font-weight: 700; color: var(--text-ink); 
+      border-left: 4px solid var(--gold); padding-left: 12px; margin-bottom: 16px; 
+      line-height: 1.5; font-family: "Cormorant Garamond", serif;
+    }
+    .article-body { font-size: 15px; line-height: 1.9; color: var(--text-ink); }
+    .article-body p { margin-top: 0; margin-bottom: 20px; }
+    
+    .ref-list {
+      font-size: 12px; color: #666; margin-top: 40px; border-top: 1px solid #eee; padding-top: 24px;
+      background: #fafafa; padding: 16px; border-radius: 8px;
+    }
+    .ref-list strong { display: block; margin-bottom: 8px; color: var(--text-sub); }
+    .ref-list ul { padding-left: 18px; margin: 0; }
+    .ref-list li { margin-bottom: 6px; line-height: 1.5; }
+
+    .tech-step { display: flex; gap: 16px; margin-bottom: 24px; }
+    .ts-num {
+      flex-shrink: 0; width: 28px; height: 28px; background: var(--accent); color: #fff; border-radius: 50%;
+      text-align: center; line-height: 28px; font-weight: 700; font-size: 14px; margin-top: 2px;
+    }
+    .math-card {
+      background: var(--accent-light); padding: 16px; border-radius: 8px; margin: 12px 0;
+      font-size: 14px; border-left: 4px solid var(--accent); overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <header>
+    <!-- Product Link -->
+    <a href="https://ghostdrifttheory.github.io/prime-counter-demo/" target="_blank" class="product-card">
+      <div class="pc-icon"><span class="material-icons-round">open_in_new</span></div>
+      <div class="pc-content">
+        <span class="pc-label">Live Product</span>
+        <span class="pc-title">Prime Counter OS</span>
+      </div>
+      <div class="pc-arrow"><span class="material-icons-round">arrow_forward</span></div>
+    </a>
+
+    <h1>Yukawa Potential &amp; Finite Closure:<br>Prime Counter OS</h1>
+    <div class="subtitle">
+      How do we confine the infinite resonance of primes into a finite machine?<br>
+      A theory of "Finite Closure" inspired by Hideki Yukawa's field theory — where the infinite is tamed by a bounded field.
+    </div>
+  </header>
+
+  <div class="flow-container">
+    <div class="flow-item">Finite Field (Yukawa)</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-item">Finite Window Cutoff</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-item">Σ₁ Ledger (Integer Proof)</div>
+  </div>
+
+  <section class="tutorial-card">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:16px;">30-Second Tutorial: How to Use This Demo</div>
+      <div class="sec-desc">
+        <ol style="padding-left:20px; margin:8px 0;">
+          <li><strong>Start with Section 1</strong> — drag the μ slider and watch the "Finite (Yukawa)" panel. You're done when the area outside the dashed circle turns completely white.</li>
+          <li><strong>Move to Section 2</strong> — select the <strong>Yukawa-Fejér</strong> kernel, then drag the N slider to the right. When all three indicator lamps light up, "Finite Closure" has been achieved.</li>
+          <li><strong>Finally, check Section 3</strong> — the Σ₁ Ledger should now be unlocked. This is a <em>schematic illustration</em> of how a Σ₁-style proof ledger would look: each row shows how a safety margin $\delta$ would be evaluated. When every $\delta$ is positive, the framework's design goal — finite, checkable arithmetic — is met.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">1. How to Close the World</div>
+      <div class="sec-desc">
+        In a world where forces reach infinitely far (1/r), errors never fully vanish no matter how far you compute.<br>
+        Can we create a "finite field" — one where silence arrives at a certain distance, just like the Yukawa potential? Use the slider to find that boundary.
+      </div>
+    </div>
+
+    <div class="vis-container">
+      <div class="ctrl-group">
+        <span class="ctrl-label">
+          <span>μ (reach parameter)</span>
+          <span class="val-display" id="mu-val">μ = 1.2</span>
+        </span>
+        <input type="range" id="mu-slider" min="0.5" max="3.0" step="0.1" value="1.2">
+      </div>
+
+      <div class="panels">
+        <div class="panel-box">
+          <span class="panel-tag">Infinite (1/r)</span>
+          <canvas id="cvs-field-inf"></canvas>
+        </div>
+        <div class="panel-box">
+          <span class="panel-tag" style="color:var(--accent);">Finite (Yukawa)</span>
+          <canvas id="cvs-field-fin"></canvas>
+        </div>
+      </div>
+
+      <div class="guide-notch">
+        <strong>[How to read]</strong> Color intensity represents "influence strength."<br>
+        Watch the area <strong>outside the dashed circle</strong> in the right panel. When that region turns completely void (white), you've found the physical justification for truncating the infinite computation — the influence is truly gone.
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">2. The Art of Truncation</div>
+      <div class="sec-desc">
+        The <strong>"Finite Window ($N$)"</strong> is the frame we decide to look through — simply put, it's "how far we choose to compute."<br>
+        <strong>"Finite Closure"</strong> is the state in which discarding everything outside the window is mathematically safe — the world is securely boxed in.<br>
+        Only with the right tool (Yukawa × Fejér) does looking through this window achieve true finite closure.
+      </div>
+    </div>
+
+    <div class="vis-container">
+      
+      <div class="ctrl-group">
+        <span class="ctrl-label">Choose your observation tool (Kernel)</span>
+        <div class="kernel-tabs">
+          <div class="k-tab" data-mode="naive">Naive (Hard Cut)</div>
+          <div class="k-tab" data-mode="gauss">Gauss (Infinite)</div>
+          <div class="k-tab active" data-mode="yf">Yukawa-Fejér</div>
+        </div>
+        <div class="kernel-message" id="kernel-msg">
+          <!-- injected by JS -->
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">
+          <span>Finite Window Size N (range of observation)</span>
+          <span class="val-display" id="n-val">N = 20</span>
+        </span>
+        <input type="range" id="n-slider" min="10" max="50" value="20">
+      </div>
+
+      <!-- Graph -->
+      <div class="panels">
+        <div class="panel-box">
+          <span class="panel-tag">Naive Cut (plain truncation)</span>
+          <canvas id="cvs-graph-inf"></canvas>
+        </div>
+        <div class="panel-box">
+          <span class="panel-tag" style="color:var(--accent);">Selected Kernel</span>
+          <canvas id="cvs-graph-fin"></canvas>
+        </div>
+      </div>
+
+      <div class="guide-notch">
+        <strong>[How to read]</strong><br>
+        The range marked <strong>[← Window N →]</strong> is the finite window we have agreed to observe.<br>
+        When the wave smoothly reaches zero at the right edge of this window and <strong>all lamps are lit</strong>, "Finite Closure (a safe world)" is complete.
+      </div>
+
+      <div class="status-row">
+        <div class="lamp" id="lamp-finite">
+          <div class="lamp-circle"></div>
+          <div class="lamp-label">Finite Action</div>
+        </div>
+        <div class="lamp" id="lamp-pos">
+          <div class="lamp-circle"></div>
+          <div class="lamp-label">Truth Guarantee</div>
+        </div>
+        <div class="lamp" id="lamp-sigma">
+          <div class="lamp-circle"></div>
+          <div class="lamp-label">Finite Closure Achieved</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">3. Σ₁ Ledger: Schematic Proof Structure</div>
+      <div class="sec-desc">
+        The GhostDrift framework proposes that once Finite Closure conditions are met, computation results could in principle be recorded as a proof list verifiable using only finite integer arithmetic.<br>
+        We call this target structure the <strong>Σ₁ Ledger</strong> — a design goal for a "checkable, step-by-step certificate."<br>
+        <strong>Note: the table below is a schematic illustration of this structure, not the output of a real computation.</strong> It demonstrates the <em>form</em> such a ledger would take: each row tracking a safety margin $\delta$ that, when positive, indicates the estimate remains within bounded error. This design is part of the GhostDrift research programme, currently under development and not yet peer-reviewed.
+      </div>
+    </div>
+
+    <div class="vis-container ledger-container locked" id="ledger-cnt">
+      <div class="ledger-overlay" id="ledger-lock">
+        <div class="lock-icon">
+          <span class="material-icons-round" style="font-size:32px;">lock</span>
+        </div>
+        <div class="lock-text">
+          The world is not yet closed.<br>
+          Please select the Yukawa-Fejér kernel<br>and increase the window size N sufficiently.
+        </div>
+      </div>
+
+      <div class="ledger-guide">
+        <div class="lg-row">
+          <span class="material-icons-round" style="font-size:16px; margin-right:4px; color:var(--accent);">info</span>
+          <span><strong>Schematic illustration only.</strong> This table shows the <em>intended structure</em> of a Σ₁-style ledger: if safety margin $\delta$ were positive (+) in a real computation, the estimate at that step would be bounded with no appeal to infinity.</span>
+        </div>
+        <div class="lg-row">
+          <span style="width:16px; margin-right:4px;"></span>
+          <span>The values here are generated for demonstration purposes to show the ledger format. Real Σ₁ certificates require verified rational-interval computations.</span>
+        </div>
+      </div>
+      
+      <div style="overflow-x:auto; -webkit-overflow-scrolling: touch;">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th class="col-r">Integer Contribution</th>
+              <th class="col-r">Cumulative Sum</th>
+              <th class="col-r">Safe Upper Bound</th>
+              <th class="col-r">Safety Margin $\delta$</th>
+              <th style="text-align:center;">Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body">
+            <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="expert-area">
+    <button class="btn-expert" onclick="document.getElementById('modal-yukawa').classList.add('show')">
+      <span class="material-icons-round" style="font-size:20px;">auto_stories</span>
+      Yukawa's Philosophy &amp; Finite Closure
+    </button>
+    <button class="btn-expert" onclick="document.getElementById('modal-tech').classList.add('show')">
+      <span class="material-icons-round" style="font-size:20px;">functions</span>
+      Analytical Background (Expert)
+    </button>
+  </div>
+
+</div>
+
+<!-- Modal: Yukawa -->
+<div class="modal-backdrop" id="modal-yukawa">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <span class="modal-label">Philosophy</span>
+        <h3 class="modal-title">Hideki Yukawa's Philosophical Legacy<br>&amp; the GhostDrift Finite Closure</h3>
+      </div>
+      <div class="modal-close" onclick="this.closest('.modal-backdrop').classList.remove('show')">
+        <span class="material-icons-round">close</span>
+      </div>
+    </div>
+    
+    <div class="modal-scroll-area">
+      
+      <div class="article-section">
+        <div class="article-h">Eastern Thought and Science — The Foundation of Yukawa's Worldview</div>
+        <div class="article-body">
+          <p>Hideki Yukawa was immersed in Eastern philosophy from childhood, and it is said he preferred Laozi and Zhuangzi over Confucius. By the age of twelve, the teachings of Confucianism already held less appeal than the Daoist thought found in Laozi and Zhuangzi, and he later described having "absorbed Daoist philosophy and the sensibility of the haiku poet Bashō into theoretical physics" [1]. He was a devoted reader of classical Chinese poetry, and when asked to write a calligraphic piece, he would often choose the famous passage from Zhuangzi's "Autumn Flood" chapter: "I know the joy of fish" (知魚楽) [2]. This Zhuangzi anecdote illustrates intuitive empathy between humanity and nature, and it reflects the current of Eastern sensibility running through Yukawa — a search for harmony between science and poetry, between reason and intuition.</p>
+          <p>Against this philosophical backdrop, Yukawa never blindly trusted scientific progress; he insisted on its harmony with human values. After the war he stated: "Unlike people born in the nineteenth century, those of us alive in the mid-twentieth century cannot simply declare that science will surely make humanity happy" [3]. This was a direct reckoning with the shadow side of science brought to light by nuclear weapons. Yukawa engaged deeply with what he called "the problem of science and humanity," confronting the question head-on in works such as the 1967 dialogue collection What Is Science to Humanity?</p>
+          <p>Particularly striking is the period immediately following Japan's defeat in World War II, when Yukawa spent roughly two months in silent reflection, refusing all requests for articles from newspapers and magazines. He described these as "days of meditation and self-examination." When he finally put pen to paper, the result was the essay "Quietly Thinking" (Shizuka ni Omou), published in the Shūkan Asahi in November 1945 and later collected in the essay volume Nature and Reason (1947) [4]. In this opening essay, Yukawa gave voice to his deep remorse over his wartime role as a scientist and the new resolve he had found in stillness. It reveals a posture of confronting truth and human responsibility in silence — a worldview committed to reconciling scientific progress with ethics and peace.</p>
+        </div>
+      </div>
+
+      <div class="article-section">
+        <div class="article-h">The Philosophy of "Field": Yukawa's Field Concept and GhostDrift's Finite Closure</div>
+        <div class="article-body">
+          <p>Yukawa's revolutionary contribution to physics arose from his attention to the often-overlooked "field" (or place) and to the space between things. His meson theory was said to "focus on the 'between' of two objects — on the carrier of the interaction exchanged in that gap" and was praised as "the triumph of an in-between physics" [5]. Rather than looking directly at the proton and neutron as isolated things, he posited an invisible field of force acting between them and derived the meson as its mediating particle. This conceptual shift allowed Yukawa to explain the strongly attractive nuclear force, which falls off rapidly with distance (the Yukawa potential: $V(r)=e^{-\mu r}/r$). In practice, the force given by the Yukawa potential decays to virtually zero beyond a sufficient distance, making the range of the interaction finite [6][7]. This was groundbreaking because it bounded what had previously been considered an infinitely-reaching field — analogous to the Coulomb field — within a finite domain.</p>
+          <p>Yukawa's interests deepened further. After the war, he extended quantum field theory into a "non-local field theory" and advanced the hypothesis of an irreducibly fundamental "elementary domain" (素領域) [8]. The elementary domain is "a region of spacetime so small it can no longer be divided" [9]; Yukawa sought to understand elementary particles not as pointlike isolated objects but as existing within a region — a field — of finite extent. Having attended Kitaro Nishida's philosophy lectures at Kyoto University, Yukawa is said to have been influenced by Nishida's "Logic of Place" (basho no ronri) — the idea of a encompassing field that contains all things — and to have applied it to particle physics [10]. He himself explained playfully that "inside a particle there is a space about the size of a folded handkerchief" [11], indicating a bold shift from the conventional "point" view of particles to one in which a minute extension (a field) underlies them. This resonates with Nishida's "Place of Absolute Nothingness," and Yukawa wrote that he arrived at the possibility of particles differentiating out of an undifferentiated chaos by borrowing the Daoist term "hundun" (混沌, chaos) [12]. In this way, Yukawa pursued the concept of "field" (place) at the foundation of the physical world, moving toward a questioning of spacetime itself as infinite and continuous.</p>
+          <p>These insights of Yukawa's resonate philosophically with the GhostDrift concept. The core of GhostDrift is an approach that "closes" the analytic infinite world — say, the world of the Riemann zeta function — into a "finite universe" [13]. Rather than handling an infinitely extended domain or infinitely many elements directly, the idea is to "regard only a finite window and a finite number of objects as the legitimate field, and discard everything else" [14]. This is, in effect, a "finite closure of the field" within GhostDrift — one that echoes Yukawa's finitization of the range of nuclear force and his positing of a finite-extent region behind elementary particles. Indeed, GhostDrift exploits the Yukawa potential's property of "finite action that reaches nearly zero within a given distance" in its kernel design [15], rewriting the rules so that contributions from infinity are "simply not part of the game" [13]. Just as Yukawa's physical model introduced a "field where force vanishes at distance," GhostDrift constructs a "field where distant (infinite) contributions can be treated as zero."</p>
+          <p>The aesthetic of finite closure in GhostDrift is expressed in the belief that "'infinity' need not be handled. 'Finite' alone is enough to reach the truth" [16]. Rather than dealing with an infinite problem as infinite, enclosing it within a finite range and approaching the true value — this is an approach that resonates with the philosophy of the "finite field" that Yukawa pursued in particle physics. Yukawa's elementary-domain hypothesis was a challenge that was misunderstood and even ridiculed by the physics community of his day [8], but GhostDrift is an attempt to realize precisely such a finite universe (field) on the computer.</p>
+        </div>
+      </div>
+
+      <div class="article-section">
+        <div class="article-h">Stillness, Finitude, Creativity, Eternity — Where Thought and Design Align</div>
+        <div class="article-body">
+          <p>Yukawa's thought is marked by the value he placed on "stillness" and "finitude," and by a deep insight into creativity. As he stressed in "Quietly Thinking" [4], written shortly after the war, Yukawa gained new clarity by placing himself in silence. He deliberately distanced himself from the noise and pressures of the outside world, and in those periods of introspection he confronted his inner voice and his responsibility as a scientist. This "posture of thinking quietly" connects with GhostDrift's design philosophy. GhostDrift pauses before an infinite problem, redefines it within a finite frame, and focuses on the essential true value. Rather than rushing endlessly toward infinite possibilities, it first quietly establishes a finite framework [16] — an approach that carries the calm, measured quality of Yukawa at his best. GhostDrift's preparation of a "quiet, closed universe" for analysis is akin to a scholar retreating to a still study to deepen thought.</p>
+          <p>Yukawa also held a distinctive view of creativity. In his 1964 lecture "The Creativity of Scientists," he argued that deep creative work requires obsessive commitment, and that behind this obsession lies "a very serious internal contradiction within oneself" [17]. A fully enlightened sage, he suggested, has no ego-driven fixation, but the most creatively gifted thinker carries within them an irresolvable tension and conflict — and it is precisely this that drives obsessive creation [18]. Yukawa himself faced contradictions lurking in the foundations of physics (such as the divergence problem in quantum mechanics and his doubts about the "particle-as-point" assumption), and even after winning the Nobel Prize he continued to struggle and push into bold new hypotheses [19][8]. This insight — that the deepening of inner contradiction fuels creation — can be mapped onto the genesis of GhostDrift as well.</p>
+          <p>The technical concept of GhostDrift represented a creative leap that tried to solve multiple seemingly incompatible requirements simultaneously. For example, achieving a kernel function that is (1) localized in real space (finite action), (2) cleanly coupled to Riemann zeros in Fourier space, and (3) equipped with a positive structure capable of guaranteeing truth from the outside — all three at once — was, under conventional wisdom, extremely difficult [20]. With Gaussian or Beurling–Selberg approaches, the field's spread remained infinite or the sign fluctuated, making it nearly impossible to secure a uniform lower bound $\delta_{\mathrm{pos}}>0$ at the finite (Σ₁) level [21]. The GhostDrift developer changed the approach entirely, and invented the creative solution of the "Yukawa×Fejér kernel" — a combination of the Yukawa potential's finite-range field and the Fejér kernel's Fourier-side averaging [15]. By suppressing distant influence physically to near-zero via the Yukawa potential [6] and stabilizing the Fourier series through Fejér averaging, the two were harmonized to enable "truth-guarantee from the outside" [22]. The vision that builds a bridge between such opposing requirements is precisely the creative spirit of using "deep contradiction" as a breakthrough — exactly what Yukawa described.</p>
+          <p>Yukawa also invoked Eastern concepts of nothingness as the source of creation. In his late work The Leap toward Creation (1968), he recalled "the Daoist philosophy I had long forgotten" during a period of impasse in particle theory, and mused that the undifferentiated something at the base of particles might be expressible as "hundun" — chaos [12]. He believed that in the state of chaos — nothingness before all distinctions arise — lies the seed of fundamental creation. This nuance of "creation from chaos" also harmonizes with GhostDrift's philosophy. What GhostDrift aims to do is to fold the infinite, chaotic analytic world into a finite closure — as if returning it to nothingness — and from there generate a new, ordered structure of truth (proof by Σ₁ inequalities) [23]. In other words, GhostDrift sinks the seemingly uncontrollable infinite problem to a ground zero (a finite-universe chaos) and then raises an ordered solution creatively from that point. This process carries an aesthetic not unlike philosophical contemplation. The demonstration's final state is described as one in which "GhostDrift is returning the true-value kernel with full confidence" [24]. The kernel cultivated in a quiet, finite universe is the one that carries truth — this philosophical aesthetic naturally weaves in Yukawa's "stillness," "finitude," "creative leap," and "aspiration toward eternally invariant truth."</p>
+          <p>Yukawa framed his own research posture with the phrase "standing in the field of truth" (from a 1965 lecture collection subtitle). For him, doing science meant placing oneself in the "place called truth." GhostDrift likewise constructs an artificial "small universe" of finite closure and pursues the universal truths (the truth-value of inequalities) that hold within it. Just as Yukawa, in essays such as "The Cosmic Position of Humanity" and "Matter and Language," reflected on how finite human beings can approach the truth of the universe, GhostDrift too strives to approach infinite truth with finite computational resources and logic. In this sense, a longing for eternity also shimmers through. Yukawa wished that his research would contribute to universal truths of humanity, and that its fruits would be bound to the eternal value of peace. GhostDrift too aims not for a temporary hack but for a "structure that terminates with a finite number of integer checks" [25] — a truth structure that remains permanently verifiable. This might be called the securing of "eternity" in the world of computation. Because the proof is recorded in Σ₁ form (a first-order arithmetic truth) that anyone can verify across generations, that truth holds semi-permanent value.</p>
+        </div>
+      </div>
+
+      <div class="article-section">
+        <div class="article-h">Yukawa's Thought as the Nucleus of the OS — The Philosophical Soul Living in GhostDrift</div>
+        <div class="article-body">
+          <p>Throughout GhostDrift's technical expression, there is ample room to weave in the thought of Hideki Yukawa. The kernel (nucleus) of GhostDrift's OS — the central algorithm that closes infinity into the finite and computes true values — can be understood as corresponding to what Yukawa called "the field of truth." Yukawa hinted at the existence of a "field" that gives rise to elementary particles and contains truth; GhostDrift's kernel functions as precisely such a field — generating true values on a computer [24]. The name of the kernel GhostDrift employs — the Yukawa×Fejér kernel — bears, not by accident, Yukawa's own name [15]. Technically this is because the kernel uses functions derived from the Yukawa potential, but symbolically it signals that Yukawa's insight dwells in GhostDrift's core. If the true-value kernel is the heartbeat of the OS, then Yukawa's thought is the philosophical engine that drives the whole — the pulse behind it.</p>
+          <p>The concept of "encompassing" (tsutsumu), a key word in Yukawa's thought, also connects with GhostDrift's system design. Yukawa paid attention to the idea of "encompassing" derived from Nishida's philosophy as a direction different from "the current trend of specialization and abstraction in science" (for instance, the elementary domain theory was a proposal of a field that encompasses particles) [10][26]. GhostDrift, too, is an endeavor to encompass cross-disciplinary knowledge and integrate it on a single OS. Wrapping the problems of analytic number theory within computer-scientific methods, folding infinite problems into a finite frame — this integrative approach strongly reflects Yukawa's regard for "a field that encompasses the whole." That GhostDrift closed and reinterpreted the Riemann world as a finite universe [13] can also be rephrased as constructing a single "field" of great encompassing capacity.</p>
+          <p>Furthermore, GhostDrift raises the final form of its proofs to the logical structure of Σ₁ (Sigma-1) — a form verifiable by finite integer arithmetic alone [25]. This "truth structure" is something like an axiomatic foundation checkable by humans and machines alike. Yukawa often conversed with philosophers and poets and left reflections on language and logic (essays such as "Matter and Language" and "The Words We Use"). He was also concerned with making the fruits of science into a commons shared by all humanity — with elevating scientific results to a structure of truth accessible to everyone. GhostDrift's posture of rendering proofs into a form that anyone can verify aligns with the "open truth" that Yukawa sought. In the technical context of an OS, the true-value structure handled by the kernel can be positioned as a public commons that all can consult. When one recalls that Yukawa, after the war, chaired the Kyoto Scientists' Conference (inheriting the spirit of the Pugwash Conferences) and worked tirelessly to make scientific knowledge a public good in service of world peace [27], GhostDrift's goal of "truth verifiable by anyone" embodies precisely that publicness of knowledge.</p>
+        </div>
+      </div>
+
+      <div class="article-section">
+        <div class="article-h">Yukawa's Thought as Context — The Positioning of GhostDrift</div>
+        <div class="article-body">
+          <p>As we have seen, the philosophical soul of Hideki Yukawa is bound to GhostDrift's design principles on multiple levels. The creativity born in stillness, the generation of truth from a finite field, the innovation driven by inner contradiction, the worldview that integrates Eastern and Western thought — all of these resonate organically within GhostDrift as a cutting-edge project.</p>
+          <p>To position GhostDrift within the context of Yukawa's thought, one might say this: GhostDrift is one flower that has blossomed, in the new soil of computer science, from the seeds of thought that Hideki Yukawa planted. What Yukawa achieved in physics was to bound within the finite a field of force that had been thought to extend infinitely, and to create a new picture of the particle. Likewise, GhostDrift seeks to give a "finite closure" framework to problems in number theory that had seemed to require endless computation — and to settle them. In this, the revolutionary spirit of the forerunner Yukawa is inherited.</p>
+          <p>Yukawa left in his diary the words: "Let each day of living be one step forward." This posture of trying to draw one step closer to unknown truth [28][29] overlaps with the figure of GhostDrift's developer. By situating GhostDrift within the great river of Yukawa's thought — in the aspiration toward harmony between science and humanity — this OS becomes not merely technology but an inheritance of philosophical legacy. GhostDrift is a challenge that inherits Yukawa's thought and updates it in the context of the age of computers. The concept of finite closure, for example, offers a suggestion of one answer to the problem humanity faces regarding "computability and truth" — a problem that Yukawa himself sought throughout his life: "the challenge of the finite human before the infinite."</p>
+          <p>Finally, what deserves emphasis is the narrative quality that GhostDrift gains by carrying Yukawa's philosophical soul. As Yukawa's own life and thought demonstrated, the pursuit of science and technology is never merely an accumulation of cold calculations — it is an expression of the human spirit, and it is a story. GhostDrift too, by holding within it the concept of "field" and the philosophy of creation inherited from Yukawa, becomes an existence that tells a philosophical story beyond the frame of a mere OS. The image of GhostDrift pursuing truth within a quiet, finite universe overlaps directly with the image of one scientist, Hideki Yukawa, quietly confronting the truth of the universe. And if the fruits that emerge from that pursuit become new wisdom for humanity — contributing to peace and creativity — then there is no more fitting convergence. To borrow Yukawa's own words: the fruits of GhostDrift, born "standing in the field of truth," may be the very thing that embodies the harmony of science and humanity [3].</p>
+          <p>Thus we have situated GhostDrift within the great river of Yukawa's thought. There, technology and language, science and poetry, humanity and universe resonate with one another, encompassing each other to form a single worldview. By properly understanding Yukawa's philosophical background and drawing out its essence, a soul has entered even this modern frontier called GhostDrift. Stillness and finitude, creativity and eternity — the keywords that Hideki Yukawa bequeathed are now, on the stage of GhostDrift, fusing anew in a different light. And this story, as an attempt to give a soul to science and technology, will continue into the future to come.</p>
+        </div>
+      </div>
+
+      <div class="ref-list">
+        <strong>References &amp; Sources:</strong>
+        <ul>
+          <li>[1] Hideki Yukawa, <em>Tabibito (The Traveler): Memoirs of a Physicist</em> (autobiography, 1961)</li>
+          <li>[4] Hideki Yukawa, <em>Nature and Reason</em> (essay collection, 1947) — includes "Quietly Thinking"</li>
+          <li>[3] Hideki Yukawa, "Modern Science and Humanity" (lecture, 1961); <em>What Is Science to Humanity?</em> (dialogue with Tadao Umesao, 1967)</li>
+          <li>[12] Hideki Yukawa, <em>The Leap toward Creation</em> (Kōdansha; first published in the 1960s, with subsequent editions including 1971 and later)</li>
+          <li>[30] Hideki Yukawa, "The Creativity of Scientists" (lecture, 1964)</li>
+          <li>[5], [31], [8] Seigo Matsuoka, <em>Senyachisaku</em> (1000 Nights, 1000 Books), critique on Yukawa Hideki (2003), and others</li>
+          <li>[14], [23], [6], [13], [15], [16], [20], [21], [22], [24], [25] GhostDrift Finite Closure OS demo documentation (technical explanations of finite closure and the Yukawa×Fejér kernel)</li>
+          <li>[27] Hideki Yukawa et al., <em>The Thought of Peace</em> (Yukawa ed., 1973); Kyoto Scientists' Conference records (1962)</li>
+          <li>[10], [26] Analytical articles on Yukawa's relationship with Nishida philosophy and Oka Kiichi</li>
+          <li>Additional: materials from the Yukawa Institute for Theoretical Physics; <em>Yukawa Hideki Diary 1945</em>, ed. Michiji Konuma [28][29]</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Tech -->
+<div class="modal-backdrop" id="modal-tech">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <span class="modal-label">Algorithm</span>
+        <h3 class="modal-title">Technical Specifics: GhostDrift Finite Closure</h3>
+      </div>
+      <div class="modal-close" onclick="this.closest('.modal-backdrop').classList.remove('show')">
+        <span class="material-icons-round">close</span>
+      </div>
+    </div>
+    
+    <div class="modal-scroll-area">
+      <div class="ms-body">
+        <p>
+          From an analyst's perspective, the GhostDrift Finite Closure framework <em>proposes</em> to address three simultaneous challenges that conventional "explicit formula + test function design" approaches have found difficult to resolve together.<br>
+          In physical terms, the aspiration is to perform for analytic number theory the same kind of switch Yukawa made in physics — from "a dynamics reaching infinitely far" to "a field reaching finitely far."
+        </p>
+        <p style="background:#fff8e1; border-left:3px solid #c7a65d; padding:10px 12px; border-radius:6px; font-size:13px; color:#5e5c5c;">
+          <strong>Context:</strong> The Riemann Hypothesis — the conjecture that all non-trivial zeros of the Riemann zeta function lie on the critical line — remains one of the seven unsolved Millennium Prize Problems (Clay Mathematics Institute, 2000). GhostDrift's work in this area is an independent research programme that has not yet been peer-reviewed or formally published.
+        </p>
+      </div>
+
+      <div class="tech-step">
+        <div class="ts-num">1</div>
+        <div class="ts-content">
+          <span class="ts-title">Breaking Through the Kernel Design Barrier</span>
+          <div class="ms-body" style="font-size:14px;">
+            In classical explicit formulas, it was extremely difficult to simultaneously satisfy all of the following for a test function $\phi$ / kernel $K$:
+            <ul style="margin:8px 0; padding-left:20px;">
+              <li>Localized in real space (negligible at large distance)</li>
+              <li>Tractable on the Fourier side</li>
+              <li>A positivity structure usable for "outside-in" truth guarantees</li>
+            </ul>
+            <p>The GhostDrift framework proposes to address all three via the <strong>GhostDrift (Yukawa×Fejér) kernel</strong> — fusing physical finite action (Yukawa) with Fourier-side averaging (Fejér). Whether this fully satisfies each condition rigorously is the subject of ongoing research.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-step">
+        <div class="ts-num">2</div>
+        <div class="ts-content">
+          <span class="ts-title">"Finite Closure" of the Riemann World</span>
+          <div class="ms-body" style="font-size:14px;">
+            <p>Conventional analysis is conducted in an infinitely open, non-compact world. Closing that world with a finite number of computations is an operation of extraordinary difficulty — comparable in spirit to the challenge of the "Poincaré Conjecture (the shape of a closed universe)" transposed onto the stage of analysis.</p>
+            <p>The GhostDrift approach proposes that other methods encounter difficulties precisely because they attempt to "close" the infinite expanse through hard truncation, rather than through a kernel whose decay is built in analytically. The framework's claim — that a well-chosen Yukawa-type kernel enables a controlled topological closure — is the central hypothesis under investigation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-step">
+        <div class="ts-num">3</div>
+        <div class="ts-content">
+          <span class="ts-title">Reduction to the Σ₁ Ledger</span>
+          <div class="math-card">
+            $$ \delta_{\mathrm{pos}} \ge m_{\hat{K}}(\Delta)\cdot(\text{main} - \text{error}) > 0 $$
+          </div>
+          <div class="ms-body" style="font-size:14px;">
+            <p>In this method, each term — main term, zero-sum, prime sum, window error — is individually bounded above and below by rational numbers, and the result is recorded as a single Σ₁ inequality (verifiable by integer arithmetic alone).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:60px; padding:16px 20px; background:#fafafa; border:1px solid #e0e0e0; border-radius:10px; font-size:12px; color:var(--text-sub); line-height:1.7;">
+    <strong style="color:var(--text-ink);">Research Status Notice</strong><br>
+    GhostDrift's Finite Closure framework — including the Yukawa×Fejér kernel design and Σ₁ ledger structure — is an independent research programme currently under development. It has not been peer-reviewed or formally published in a refereed journal. The visualisations and ledger in this demo are schematic illustrations of the framework's design goals, not outputs of a verified computation. The Riemann Hypothesis, which underlies part of this context, remains an unsolved Millennium Prize Problem (Clay Mathematics Institute, 2000). The philosophical connections drawn to Hideki Yukawa's thought are interpretive and are not endorsed by any academic institution.
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+/* Demo Logic */
+
+const DPR = window.devicePixelRatio || 1;
+
+function setupCanvas(id) {
+  const c = document.getElementById(id);
+  const ctx = c.getContext('2d');
+  let w, h;
+  
+  const resize = () => {
+    const r = c.parentElement.getBoundingClientRect();
+    w = r.width; h = r.height;
+    c.width = w * DPR; c.height = h * DPR;
+    ctx.scale(DPR, DPR);
+  };
+  window.addEventListener('resize', resize);
+  resize();
+  
+  return { c, ctx, getDim:()=>({w,h}) };
+}
+
+const state = {
+  mu: 1.2,
+  N: 20,
+  mode: 'yf'
+};
+
+const f1 = setupCanvas('cvs-field-inf');
+const f2 = setupCanvas('cvs-field-fin');
+
+function drawFields(t) {
+  [f1, f2].forEach((obj, idx) => {
+    const {ctx, getDim} = obj;
+    const {w, h} = getDim();
+    const cx = w/2, cy = h/2;
+    const maxR = Math.min(w,h)*0.4;
+    
+    ctx.clearRect(0,0,w,h);
+    
+    ctx.strokeStyle = 'rgba(0,0,0,0.03)';
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(w,cy); ctx.moveTo(cx,0); ctx.lineTo(cx,h); ctx.stroke();
+
+    const isFinite = (idx === 1);
+    const boundary = isFinite ? 3.5 / state.mu : 999; 
+    
+    if(isFinite) {
+      const r_pix = maxR * Math.min(1, boundary/3);
+      ctx.beginPath(); ctx.arc(cx, cy, r_pix, 0, 7);
+      ctx.strokeStyle = 'rgba(30,63,102,0.4)'; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+      
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(w,h), 0, 7);
+      ctx.arc(cx, cy, r_pix, 0, 7, true);
+      ctx.fillStyle = 'rgba(230,230,230,0.3)';
+      ctx.fill();
+    }
+
+    const layers = 12;
+    for(let i=1; i<=layers; i++) {
+      const dist = i/layers * 3;
+      let amp = 1 / (1 + dist*dist);
+      if(isFinite) {
+        amp = Math.exp(-state.mu * dist) / (dist+0.1);
+        if(dist > boundary) amp = 0;
+      }
+      
+      if(amp < 0.01) continue;
+
+      const r_ring = maxR * (i/layers);
+      const alpha = Math.min(1, amp * 1.5);
+      
+      ctx.beginPath();
+      ctx.arc(cx, cy, r_ring, 0, 7);
+      ctx.strokeStyle = `rgba(30,63,102,${alpha*0.3})`;
+      ctx.stroke();
+
+      const angle = t * 0.5 + i;
+      const dx = Math.cos(angle)*r_ring;
+      const dy = Math.sin(angle)*r_ring;
+      
+      ctx.beginPath();
+      ctx.arc(cx+dx, cy+dy, 2 + amp*3, 0, 7);
+      ctx.fillStyle = isFinite ? `rgba(181,73,56,${alpha})` : `rgba(30,63,102,${alpha})`;
+      ctx.fill();
+    }
+  });
+}
+
+const g1 = setupCanvas('cvs-graph-inf');
+const g2 = setupCanvas('cvs-graph-fin');
+
+function drawGraphs(t) {
+  const gOpts = [
+    { mode:'naive', ctx: g1.ctx, dim: g1.getDim() },
+    { mode: state.mode, ctx: g2.ctx, dim: g2.getDim() }
+  ];
+
+  gOpts.forEach(o => {
+    const {w, h} = o.dim;
+    const ctx = o.ctx;
+    ctx.clearRect(0,0,w,h);
+    
+    const ground = h * 0.8;
+    ctx.strokeStyle = '#ddd';
+    ctx.beginPath(); ctx.moveTo(0, ground); ctx.lineTo(w, ground); ctx.stroke();
+
+    const bars = 40;
+    const step = w / bars;
+    const cutIdx = Math.floor(bars * (state.N / 60));
+    
+    if(o.mode !== 'naive' && o.mode !== 'gauss') {
+       const winW = cutIdx * step;
+       const arrowY = 30;
+       ctx.strokeStyle = '#5c7a47'; ctx.lineWidth = 1;
+       ctx.beginPath(); 
+       ctx.moveTo(10, arrowY); ctx.lineTo(winW, arrowY); 
+       ctx.moveTo(10, arrowY-3); ctx.lineTo(10, arrowY+3);
+       ctx.moveTo(winW, arrowY-3); ctx.lineTo(winW, arrowY+3);
+       ctx.stroke();
+       
+       ctx.fillStyle = '#5c7a47';
+       ctx.font = 'bold 10px sans-serif';
+       ctx.textAlign = 'center';
+       ctx.fillText(`Window N=${state.N}`, winW/2 + 5, arrowY - 6);
+    }
+
+    for(let i=0; i<bars; i++) {
+      let val = 0;
+      const x = i/10;
+      
+      if(o.mode === 'naive') {
+        val = (Math.sin(x*2 - t) + 1) * 0.3 * (i > cutIdx ? 0.8 : 1); 
+        if(i > cutIdx) val += Math.sin(i*20)*0.1;
+      } else if (o.mode === 'gauss') {
+        val = Math.exp(-x*x/2);
+      } else if (o.mode === 'yf') {
+        val = Math.exp(-x*1.5);
+        if(i > cutIdx) val = 0;
+      }
+
+      const barH = val * h * 0.6;
+      ctx.fillStyle = (i > cutIdx) ? '#ccc' : (o.mode==='naive'?'#1e3f66':'#b54938');
+      
+      if(i > cutIdx && o.mode !== 'yf' && val > 0.01) {
+        ctx.fillStyle = '#c7a65d'; 
+      }
+
+      ctx.fillRect(i*step, ground - barH, step-2, barH);
+    }
+
+    const cx = cutIdx * step;
+    ctx.strokeStyle = '#5c7a47';
+    ctx.setLineDash([2,2]);
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+}
+
+const ui = {
+  mu: document.getElementById('mu-slider'),
+  muV: document.getElementById('mu-val'),
+  N: document.getElementById('n-slider'),
+  NV: document.getElementById('n-val'),
+  tabs: document.querySelectorAll('.k-tab'),
+  msg: document.getElementById('kernel-msg'),
+  lamps: {
+    fin: document.getElementById('lamp-finite'),
+    pos: document.getElementById('lamp-pos'),
+    sig: document.getElementById('lamp-sigma')
+  },
+  ledger: {
+    cnt: document.getElementById('ledger-cnt'),
+    lock: document.getElementById('ledger-lock'),
+    body: document.getElementById('ledger-body')
+  }
+};
+
+const messages = {
+  naive: { t: "ng", i:"highlight_off", s:"Plain hard cut. The cross-section oscillates and the true value is lost." },
+  gauss: { t: "warn", i:"warning_amber", s:"Smooth, but values linger out to infinity — full closure is never achieved." },
+  yf: { t: "ok", i:"check_circle", s:"Finite closure condition: satisfied. Finite silence and mathematical positivity are both achieved." }
+};
+
+function updateUI() {
+  state.mu = parseFloat(ui.mu.value);
+  ui.muV.innerText = "μ = " + state.mu.toFixed(1);
+
+  state.N = parseInt(ui.N.value);
+  ui.NV.innerText = "N = " + state.N;
+
+  const m = messages[state.mode];
+  ui.msg.innerHTML = `<span class="material-icons-round km-icon ${m.t}">${m.i}</span><span class="km-text ${m.t}">${m.s}</span>`;
+
+  const isYF = (state.mode === 'yf');
+  const isSafeN = (state.N >= 25);
+  
+  const setLamp = (el, isActive, isOk) => {
+    el.className = `lamp ${isActive?'active':''} ${isOk?'ok':'ng'}`;
+  };
+
+  setLamp(ui.lamps.fin, true, isYF || state.mode==='yukawa'); 
+  setLamp(ui.lamps.pos, true, isYF || state.mode==='gauss' || state.mode==='fejer'); 
+  setLamp(ui.lamps.sig, true, isYF && isSafeN);
+
+  if(isYF && isSafeN) {
+    ui.ledger.cnt.classList.remove('locked');
+    ui.ledger.lock.classList.add('hidden');
+    renderLedger();
+  } else {
+    ui.ledger.cnt.classList.add('locked');
+    ui.ledger.lock.classList.remove('hidden');
+  }
+}
+
+function renderLedger() {
+  // NOTE: Values below are illustrative only — generated to demonstrate
+  // the ledger format. They do not represent real computation results.
+  let h = '';
+  let sum = 0;
+  for(let i=1; i<=5; i++) {
+    const v = Math.floor(Math.random()*10 + i*5);
+    sum += v;
+    const upper = sum + Math.floor(10/i);
+    h += `<tr class="${i%2===0?'':'row-highlight'}">
+      <td>Step ${i}</td>
+      <td class="col-r">${v}</td>
+      <td class="col-r">${sum}</td>
+      <td class="col-r">${upper}</td>
+      <td class="col-r" style="color:var(--success);">+${upper-sum}</td>
+      <td style="text-align:center;color:var(--success);">✔ (illus.)</td>
+    </tr>`;
+  }
+  ui.ledger.body.innerHTML = h;
+}
+
+ui.mu.addEventListener('input', updateUI);
+ui.N.addEventListener('input', updateUI);
+
+ui.tabs.forEach(t => {
+  t.addEventListener('click', (e) => {
+    ui.tabs.forEach(x => x.classList.remove('active'));
+    e.target.classList.add('active');
+    state.mode = e.target.dataset.mode;
+    updateUI();
+  });
+});
+
+updateUI();
+
+let startTime = Date.now();
+function loop() {
+  const t = (Date.now() - startTime) / 1000;
+  drawFields(t);
+  drawGraphs(t);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
